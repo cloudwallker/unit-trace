@@ -75,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     serve = commands.add_parser('serve', help='Start a private loopback session.')
     serve.add_argument('--port', type=int, default=0)
     serve.add_argument('--open', action='store_true')
+    commands.add_parser('units', help='List accepted unit symbols and their names as JSON.')
     convert = commands.add_parser('convert', help='Convert one quantity and print its value and factor as JSON.')
     # argparse's default negative-number pattern excludes exponents and trailing decimal points.
     convert._negative_number_matcher = NUMBER_PATTERN
@@ -93,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument('--json')
     try:
         args = parser.parse_args(argv)
+        if args.command == 'units':
+            from .units import SYMBOLS
+
+            print(json.dumps({symbol: name or 'dimensionless' for symbol, name in sorted(SYMBOLS.items())}))
+            return 0
         if args.command == 'convert':
             quantity, conversion = convert_input_with_details(args.value, args.from_unit, args.to_unit)
             print(json.dumps({'quantity': quantity.to_json(), 'conversion': conversion.to_json()}))
