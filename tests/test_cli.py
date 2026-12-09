@@ -19,6 +19,12 @@ class CommandTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         self.source = self.root / 'input.json'
 
+    def test_compatible_symbols_use_compound_dimensions(self):
+        result = self.run_cli('compatible', 'kg*m/s**2')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['symbols'], ['N'])
+        self.assertNotEqual(self.run_cli('compatible', 'unknown').returncode, 0)
+
     def run_cli(self, *args):
         environment = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
         # Source tests can run without an editable installation; the separate wheel
@@ -26,6 +32,16 @@ class CommandTests(unittest.TestCase):
         environment['PYTHONPATH'] = str(Path(__file__).parents[1] / 'src')
         return subprocess.run([sys.executable, '-m', 'unit_trace', *map(str, args)],
                               cwd=self.root, env=environment, capture_output=True, timeout=20)
+
+    def test_unit_catalog_matches_parser_symbols(self):
+        from unit_trace.units import SYMBOLS
+
+        result = self.run_cli('units')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        catalog = json.loads(result.stdout)
+        self.assertEqual(set(catalog), set(SYMBOLS))
+        self.assertEqual(catalog['1'], 'dimensionless')
+        self.assertEqual(catalog['mL'], 'milliliter')
 
     def write_project(self, data):
         self.source.write_text(json.dumps(data), encoding='utf-8')

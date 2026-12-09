@@ -19,6 +19,8 @@
 - 探索八个实验，每个都有正常、量纲错误和尺度变化三种变体。
 - 使用 Python/Pint 引擎重算已保存工程，导出 JSON、SVG 或离线 HTML。
 
+运行 `unit-trace compatible "kg*m/s**2"` 可找到量纲匹配的符号 `N`。合法表达式没有对应单一符号时返回空列表。
+
 ## 本地启动
 
 使用 **Python 3.12**。已完成本地验证的环境为 Windows、Python 3.12.14、Pint 0.25.2。
@@ -106,3 +108,5 @@ A mA V mV ohm kohm N Pa kPa MPa J kJ W mW Hz rad
 ```
 
 新增模板与手写期望见 [CONTRIBUTING](CONTRIBUTING.md)。随仓库提供的 CI 配置在 Windows 上运行 Python 检查；本地验收已通过 75 项测试，并实际操作浏览器编辑、导入、导出、键盘控件和 390px 布局。原创代码和模板采用 [MIT](LICENSE)，依赖许可和署名保留在 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md)。
+
+执行 `unit-trace units` 可查看单位表达式支持的区分大小写的符号及其完整名称，结果以 JSON 输出。
