@@ -75,6 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     serve = commands.add_parser('serve', help='Start a private loopback session.')
     serve.add_argument('--port', type=int, default=0)
     serve.add_argument('--open', action='store_true')
+    compatible = commands.add_parser('compatible', help='List catalog symbols matching the dimensions of a unit expression.')
+    compatible.add_argument('unit')
     convert = commands.add_parser('convert', help='Convert one quantity and print its value and factor as JSON.')
     # argparse's default negative-number pattern excludes exponents and trailing decimal points.
     convert._negative_number_matcher = NUMBER_PATTERN
@@ -93,6 +95,14 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument('--json')
     try:
         args = parser.parse_args(argv)
+        if args.command == 'compatible':
+            from .units import SYMBOLS, make_registry, resolve_unit
+
+            registry = make_registry()
+            dimension = resolve_unit(args.unit, registry).dimensionality
+            symbols = sorted(symbol for symbol in SYMBOLS if resolve_unit(symbol, registry).dimensionality == dimension)
+            print(json.dumps({'unit': args.unit, 'symbols': symbols}))
+            return 0
         if args.command == 'convert':
             quantity, conversion = convert_input_with_details(args.value, args.from_unit, args.to_unit)
             print(json.dumps({'quantity': quantity.to_json(), 'conversion': conversion.to_json()}))

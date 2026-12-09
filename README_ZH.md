@@ -19,6 +19,8 @@
 - 探索八个实验，每个都有正常、量纲错误和尺度变化三种变体。
 - 使用 Python/Pint 引擎重算已保存工程，导出 JSON、SVG 或离线 HTML。
 
+运行 `unit-trace compatible "kg*m/s**2"` 可找到量纲匹配的符号 `N`。合法表达式没有对应单一符号时返回空列表。
+
 ## 本地启动
 
 使用 **Python 3.12**。已完成本地验证的环境为 Windows、Python 3.12.14、Pint 0.25.2。

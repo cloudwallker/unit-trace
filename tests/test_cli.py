@@ -19,6 +19,12 @@ class CommandTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         self.source = self.root / 'input.json'
 
+    def test_compatible_symbols_use_compound_dimensions(self):
+        result = self.run_cli('compatible', 'kg*m/s**2')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['symbols'], ['N'])
+        self.assertNotEqual(self.run_cli('compatible', 'unknown').returncode, 0)
+
     def run_cli(self, *args):
         environment = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
         # Source tests can run without an editable installation; the separate wheel

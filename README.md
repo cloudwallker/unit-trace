@@ -19,6 +19,8 @@ The real Flow demo identifies the incompatible addition in `width**2 + height` a
 - Explore eight experiments, each with normal, dimensional-error, and scale-change variants.
 - Recompute saved projects with the Python/Pint engine and export JSON, SVG, or offline HTML.
 
+`unit-trace compatible "kg*m/s**2"` lists catalog symbols with the same dimensions (here `N`). A valid dimension with no single catalog symbol yields an empty list.
+
 ## Start locally
 
 Use **Python 3.12**. The locally verified environment is Windows with Python 3.12.14 and Pint 0.25.2.
