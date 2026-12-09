@@ -33,6 +33,16 @@ class CommandTests(unittest.TestCase):
         return subprocess.run([sys.executable, '-m', 'unit_trace', *map(str, args)],
                               cwd=self.root, env=environment, capture_output=True, timeout=20)
 
+    def test_unit_catalog_matches_parser_symbols(self):
+        from unit_trace.units import SYMBOLS
+
+        result = self.run_cli('units')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        catalog = json.loads(result.stdout)
+        self.assertEqual(set(catalog), set(SYMBOLS))
+        self.assertEqual(catalog['1'], 'dimensionless')
+        self.assertEqual(catalog['mL'], 'milliliter')
+
     def write_project(self, data):
         self.source.write_text(json.dumps(data), encoding='utf-8')
 

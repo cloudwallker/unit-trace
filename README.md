@@ -110,3 +110,5 @@ Exports contain the experiment content you entered. Session tokens, machine path
 [CONTRIBUTING](CONTRIBUTING.md) explains handwritten template expectations and testing. The included CI configuration runs Python checks on Windows. Local validation passed 75 tests and exercised real browser editing, imports, exports, keyboard controls, and a 390px layout.
 
 Original code and templates: [MIT](LICENSE). Dependency licenses and attribution: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
+
+Use `unit-trace units` to list the exact case-sensitive symbols accepted in unit expressions and their full names as JSON.
