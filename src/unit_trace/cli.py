@@ -77,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument('--open', action='store_true')
     compatible = commands.add_parser('compatible', help='List catalog symbols matching the dimensions of a unit expression.')
     compatible.add_argument('unit')
+    compatible.add_argument('--factors', action='store_true', help='Include the conversion factor to each matching symbol.')
     commands.add_parser('units', help='List accepted unit symbols and their names as JSON.')
     convert = commands.add_parser('convert', help='Convert one quantity and print its value and factor as JSON.')
     # argparse's default negative-number pattern excludes exponents and trailing decimal points.
@@ -102,7 +103,13 @@ def main(argv: list[str] | None = None) -> int:
             registry = make_registry()
             dimension = resolve_unit(args.unit, registry).dimensionality
             symbols = sorted(symbol for symbol in SYMBOLS if resolve_unit(symbol, registry).dimensionality == dimension)
-            print(json.dumps({'unit': args.unit, 'symbols': symbols}))
+            result = {'unit': args.unit, 'symbols': symbols}
+            if args.factors:
+                result['factors'] = {
+                    symbol: convert_input_with_details('1', args.unit, symbol)[1].factor
+                    for symbol in symbols
+                }
+            print(json.dumps(result))
             return 0
         if args.command == 'units':
             from .units import SYMBOLS

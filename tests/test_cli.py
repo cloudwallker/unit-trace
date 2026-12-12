@@ -25,6 +25,15 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)['symbols'], ['N'])
         self.assertNotEqual(self.run_cli('compatible', 'unknown').returncode, 0)
 
+    def test_compatible_factors_match_conversion_direction(self):
+        result = self.run_cli('compatible', 'cm', '--factors')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(sorted(data['factors']), data['symbols'])
+        self.assertAlmostEqual(data['factors']['m'], 0.01)
+        self.assertAlmostEqual(data['factors']['cm'], 1)
+        self.assertNotIn('factors', json.loads(self.run_cli('compatible', 'cm').stdout))
+
     def run_cli(self, *args):
         environment = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
         # Source tests can run without an editable installation; the separate wheel
