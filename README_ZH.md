@@ -114,3 +114,7 @@ A mA V mV ohm kohm N Pa kPa MPa J kJ W mW Hz rad
 `unit-trace compatible cm --factors` 可同时列出兼容单位和从厘米换算到各单位的乘数。例如，换算成米时乘以 0.01。省略该参数时保持原有输出。
 
 `convert 2 --from m --to cm --to mm` 按顺序返回 JSON 数组。单个目标仍返回一个对象，任一目标换算失败时不输出部分结果。
+
+## 批量换算
+
+`unit-trace convert 2 --from m --to cm --to mm --to cm` 保留目标顺序及重复项。同一请求的所有目标共用一次初始化的单位注册表。每次都从原始数量换算，任一目标无效时不输出部分结果。

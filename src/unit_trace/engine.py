@@ -42,12 +42,21 @@ def convert_input(value: str, from_unit: str, to_unit: str) -> QuantityView:
 
 
 def convert_input_with_details(value: str, from_unit: str, to_unit: str) -> tuple[QuantityView, Conversion]:
+    return convert_targets(value, from_unit, [to_unit])[0]
+
+
+def convert_targets(value: str, from_unit: str, targets: list[str]) -> list[tuple[QuantityView, Conversion]]:
+    """Build one local registry and source for the entire ordered conversion."""
     registry = make_registry()
     number = validate_number(value)
     source = _resolve(from_unit, registry, None, 'fromUnit')
-    target = _resolve(to_unit, registry, None, 'toUnit')
-    result, conversion = checked_conversion(registry.Quantity(number, source), target, 'input')
-    return quantity_view(result), Conversion('input', from_unit, to_unit, conversion.factor)
+    quantity = registry.Quantity(number, source)
+    results = []
+    for to_unit in targets:
+        target = _resolve(to_unit, registry, None, 'toUnit')
+        result, conversion = checked_conversion(quantity, target, 'input')
+        results.append((quantity_view(result), Conversion('input', from_unit, to_unit, conversion.factor)))
+    return results
 
 
 def _operation(op, operands, changes):

@@ -9,7 +9,7 @@ import sys
 import webbrowser
 
 from . import __version__
-from .engine import convert_input_with_details, evaluate_project
+from .engine import convert_targets, evaluate_project
 from .exports import render_html, render_svg
 from .models import CalculationError, Issue, ProjectValidationError, input_error
 from .serialization import parse_bundle, serialize_bundle
@@ -107,8 +107,8 @@ def main(argv: list[str] | None = None) -> int:
             result = {'unit': args.unit, 'symbols': symbols}
             if args.factors:
                 result['factors'] = {
-                    symbol: convert_input_with_details('1', args.unit, symbol)[1].factor
-                    for symbol in symbols
+                    symbol: conversion.factor
+                    for symbol, (_, conversion) in zip(symbols, convert_targets('1', args.unit, symbols))
                 }
             print(json.dumps(result))
             return 0
@@ -119,8 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == 'convert':
             results = []
-            for unit in args.to_unit:
-                quantity, conversion = convert_input_with_details(args.value, args.from_unit, unit)
+            for quantity, conversion in convert_targets(args.value, args.from_unit, args.to_unit):
                 results.append({'quantity': quantity.to_json(), 'conversion': conversion.to_json()})
             print(json.dumps(results[0] if len(results) == 1 else results))
             return 0

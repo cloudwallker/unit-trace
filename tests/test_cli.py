@@ -19,6 +19,16 @@ class CommandTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         self.source = self.root / 'input.json'
 
+    def test_batch_keeps_duplicate_targets_and_reuses_one_registry(self):
+        from unittest.mock import patch
+        from unit_trace.engine import convert_targets, make_registry
+
+        with patch('unit_trace.engine.make_registry', wraps=make_registry) as create:
+            rows = convert_targets('2', 'm', ['cm', 'mm', 'cm'])
+            create.assert_called_once_with()
+        self.assertEqual([change.factor for _, change in rows], [100, 1000, 100])
+        self.assertEqual(rows[0], rows[2])
+
     def test_compatible_symbols_use_compound_dimensions(self):
         result = self.run_cli('compatible', 'kg*m/s**2')
         self.assertEqual(result.returncode, 0, result.stderr)

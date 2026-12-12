@@ -116,3 +116,7 @@ Use `unit-trace units` to list the exact case-sensitive symbols accepted in unit
 `unit-trace compatible cm --factors` lists compatible symbols and the multiplier from one centimetre to each one. For example, multiply by 0.01 to obtain metres. Omit the flag for the original symbol list.
 
 `convert 2 --from m --to cm --to mm` returns an ordered JSON array. A single target still returns one object. A failed conversion produces no partial output.
+
+## Batch conversions
+
+`unit-trace convert 2 --from m --to cm --to mm --to cm` keeps the requested order and duplicates. One local unit registry serves all targets in the request. Each conversion starts from the original quantity, and an invalid target prevents partial output.
