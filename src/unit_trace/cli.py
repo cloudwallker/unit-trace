@@ -84,7 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     convert._negative_number_matcher = NUMBER_PATTERN
     convert.add_argument('value', help='Decimal quantity to convert.')
     convert.add_argument('--from', dest='from_unit', required=True, metavar='UNIT')
-    convert.add_argument('--to', dest='to_unit', required=True, metavar='UNIT')
+    convert.add_argument('--to', dest='to_unit', action='append', required=True, metavar='UNIT',
+                         help='Target unit. Repeat for an ordered JSON array of results.')
     evaluate = commands.add_parser('evaluate', help='Recompute a Project or JSON Bundle.')
     evaluate.add_argument('input')
     for kind in ('json', 'svg', 'html'):
@@ -117,8 +118,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({symbol: name or 'dimensionless' for symbol, name in sorted(SYMBOLS.items())}))
             return 0
         if args.command == 'convert':
-            quantity, conversion = convert_input_with_details(args.value, args.from_unit, args.to_unit)
-            print(json.dumps({'quantity': quantity.to_json(), 'conversion': conversion.to_json()}))
+            results = []
+            for unit in args.to_unit:
+                quantity, conversion = convert_input_with_details(args.value, args.from_unit, unit)
+                results.append({'quantity': quantity.to_json(), 'conversion': conversion.to_json()})
+            print(json.dumps(results[0] if len(results) == 1 else results))
             return 0
         if args.command == 'serve':
             server = make_server(args.port)

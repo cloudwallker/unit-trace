@@ -64,6 +64,16 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(data['conversion']['fromUnit'], 'km/h')
         self.assertEqual(data['conversion']['toUnit'], 'm/s')
 
+    def test_multiple_targets_in_order_with_no_partial_output_on_invalid_unit(self):
+        result = self.run_cli('convert', '-2', '--from', 'm', '--to', 'cm', '--to', 'mm')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = json.loads(result.stdout)
+        self.assertEqual([r['quantity']['value'] for r in rows], [-200, -2000])
+        self.assertEqual([r['conversion']['toUnit'] for r in rows], ['cm', 'mm'])
+        invalid = self.run_cli('convert', '1', '--from', 'm', '--to', 'cm', '--to', 's')
+        self.assertEqual(invalid.returncode, 1)
+        self.assertEqual(invalid.stdout, b'')
+
     def test_convert_accepts_signed_number_text(self):
         for value, expected in [('-1e-3', -0.1), ('-1.', -100), ('-.5', -50)]:
             with self.subTest(value=value):

@@ -112,3 +112,5 @@ A mA V mV ohm kohm N Pa kPa MPa J kJ W mW Hz rad
 执行 `unit-trace units` 可查看单位表达式支持的区分大小写的符号及其完整名称，结果以 JSON 输出。
 
 `unit-trace compatible cm --factors` 可同时列出兼容单位和从厘米换算到各单位的乘数。例如，换算成米时乘以 0.01。省略该参数时保持原有输出。
+
+`convert 2 --from m --to cm --to mm` 按顺序返回 JSON 数组。单个目标仍返回一个对象，任一目标换算失败时不输出部分结果。

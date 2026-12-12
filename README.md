@@ -114,3 +114,5 @@ Original code and templates: [MIT](LICENSE). Dependency licenses and attribution
 Use `unit-trace units` to list the exact case-sensitive symbols accepted in unit expressions and their full names as JSON.
 
 `unit-trace compatible cm --factors` lists compatible symbols and the multiplier from one centimetre to each one. For example, multiply by 0.01 to obtain metres. Omit the flag for the original symbol list.
+
+`convert 2 --from m --to cm --to mm` returns an ordered JSON array. A single target still returns one object. A failed conversion produces no partial output.
