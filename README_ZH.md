@@ -118,3 +118,7 @@ A mA V mV ohm kohm N Pa kPa MPa J kJ W mW Hz rad
 ## 批量换算
 
 `unit-trace convert 2 --from m --to cm --to mm --to cm` 保留目标顺序及重复项。同一请求的所有目标共用一次初始化的单位注册表。每次都从原始数量换算，任一目标无效时不输出部分结果。
+
+## 比较同一测量值的多种表示
+
+运行 `unit-trace compatible m --value 0.25 --factors`，一次查看 0.25 米在目录内所有同量纲单位中的数值和换算系数。可选的 `--value` 接受与 `convert` 一致的数字格式，结果按目标单位符号索引。

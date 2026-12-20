@@ -120,3 +120,7 @@ Use `unit-trace units` to list the exact case-sensitive symbols accepted in unit
 ## Batch conversions
 
 `unit-trace convert 2 --from m --to cm --to mm --to cm` keeps the requested order and duplicates. One local unit registry serves all targets in the request. Each conversion starts from the original quantity, and an invalid target prevents partial output.
+
+## Compare a measurement across units
+
+Use `unit-trace compatible m --value 0.25 --factors` to see the same measurement in every compatible catalog unit, alongside each conversion factor. The optional `--value` accepts the same numeric form as `convert`. Results use the target symbols as keys.

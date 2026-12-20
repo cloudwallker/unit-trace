@@ -76,6 +76,8 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument('--port', type=int, default=0)
     serve.add_argument('--open', action='store_true')
     compatible = commands.add_parser('compatible', help='List catalog symbols matching the dimensions of a unit expression.')
+    compatible._negative_number_matcher = NUMBER_PATTERN
+    compatible.add_argument('--value', help='Convert a decimal quantity to every compatible catalog symbol.')
     compatible.add_argument('unit')
     compatible.add_argument('--factors', action='store_true', help='Include the conversion factor to each matching symbol.')
     commands.add_parser('units', help='List accepted unit symbols and their names as JSON.')
@@ -105,11 +107,12 @@ def main(argv: list[str] | None = None) -> int:
             dimension = resolve_unit(args.unit, registry).dimensionality
             symbols = sorted(symbol for symbol in SYMBOLS if resolve_unit(symbol, registry).dimensionality == dimension)
             result = {'unit': args.unit, 'symbols': symbols}
-            if args.factors:
-                result['factors'] = {
-                    symbol: conversion.factor
-                    for symbol, (_, conversion) in zip(symbols, convert_targets('1', args.unit, symbols))
-                }
+            if args.factors or args.value is not None:
+                conversions = convert_targets(args.value if args.value is not None else '1', args.unit, symbols)
+                if args.factors:
+                    result['factors'] = {s: change.factor for s, (_, change) in zip(symbols, conversions)}
+                if args.value is not None:
+                    result['values'] = {s: quantity.to_json()['value'] for s, (quantity, _) in zip(symbols, conversions)}
             print(json.dumps(result))
             return 0
         if args.command == 'units':

@@ -35,6 +35,18 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout)['symbols'], ['N'])
         self.assertNotEqual(self.run_cli('compatible', 'unknown').returncode, 0)
 
+    def test_compatible_converts_a_measurement_to_the_entire_catalog_subset(self):
+        result = self.run_cli('compatible', 'm', '--value', '-2e-3', '--factors')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(sorted(data['values']), data['symbols'])
+        self.assertAlmostEqual(data['values']['cm'], -0.2)
+        self.assertEqual(data['factors']['cm'], 100)
+        self.assertEqual(json.loads(self.run_cli('compatible', 'm', '--value', '0').stdout)['values']['m'], 0)
+        invalid = self.run_cli('compatible', 'm', '--value', 'NaN')
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertFalse(invalid.stdout)
+
     def test_compatible_factors_match_conversion_direction(self):
         result = self.run_cli('compatible', 'cm', '--factors')
         self.assertEqual(result.returncode, 0, result.stderr)
